@@ -96,17 +96,40 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   margin: 0 auto;
 }
 
-/* Fade-in on scroll - Fast & Elegant */
+
+/* ============================================================
+   SCROLL REVEAL ANIMATION
+   ─────────────────────────────────────────────────────────────
+   Elements with class="reveal" start invisible and gently
+   fade + rise into view as the user scrolls to them.
+
+   ✏️ SAFE to add .reveal to:
+      - Section headers       → class="section-header reveal"
+      - About grid            → class="about-grid reveal"
+      - Testimonial wrapper   → class="slider-wrapper reveal"
+      - Booking CTA           → class="booking-inner reveal"
+      - Final CTA inner       → class="final-cta-inner reveal"
+      - Footer grid           → class="footer-grid reveal"
+
+   🚫 DO NOT add .reveal to:
+      - .service-card or .gallery-item — these use eager image
+        loading and must render immediately to prevent the
+        layout crack / reflow glitch while scrolling
+      - Anything above the fold (hero, navbar)
+
+   Observer settings (threshold, rootMargin) → scripts.js
+============================================================ */
 .reveal {
   opacity: 0;
-  transform: translateY(15px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
 }
 
 .reveal.visible {
   opacity: 1;
   transform: none;
 }
+
 
 /* ============================================================
    BUTTONS
@@ -256,9 +279,8 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 
 /* ============================================================
-   HERO SECTION 
+   HERO SECTION
 ============================================================ */
-
 .hero {
   position: relative;
   height: 100vh;
@@ -284,14 +306,14 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   background-repeat: no-repeat;
 }
 
-/* ─── STATIC HERO IMAGES ─────────────────────────────
-   ✏️ EASY TO EDIT: Replace these image paths with your own.
-   Recommended: Use high-quality vertical/portrait beauty shots.
-   Best sizes: at least 800px wide × 1200px tall.
-────────────────────────────────────────────────────── */
+/* ─── HERO IMAGES ────────────────────────────────────────────
+   ✏️ Replace these image paths with your own.
+   Recommended: high-quality portrait/vertical beauty shots,
+   at least 800px wide × 1200px tall.
+────────────────────────────────────────────────────────────── */
 #heroCol1 {
   background-image: url('images/look1.jpg');
-  background-position: center 30%;   /* Adjust framing if needed */
+  background-position: center 30%;
 }
 
 #heroCol2 {
@@ -304,7 +326,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   background-position: center 25%;
 }
 
-/* Dark gradient overlay for better text readability */
+/* Dark gradient overlay — improves text readability over images */
 .hero-overlay {
   position: absolute;
   inset: 0;
@@ -317,7 +339,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   z-index: 1;
 }
 
-/* Hero text content */
+/* Hero text content — centred above the overlay */
 .hero-content {
   position: relative;
   z-index: 2;
@@ -372,7 +394,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   letter-spacing: 0.06em;
 }
 
-/* Animated scroll indicator */
+/* Animated scroll indicator line */
 .hero-scroll {
   position: absolute;
   bottom: 36px;
@@ -504,6 +526,9 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 /* ============================================================
    SERVICES SECTION
+   NOTE: .service-card images use loading="eager" in the HTML
+   so the browser reserves layout space upfront — this prevents
+   the reflow crack while scrolling into this section.
 ============================================================ */
 .services {
   padding: 120px 0;
@@ -592,6 +617,9 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
 /* ============================================================
    GALLERY SECTION
+   NOTE: .gallery-item images use loading="eager" in the HTML
+   so all 9 images load upfront — this prevents the last-row
+   cut-off and the layout crack while scrolling.
 ============================================================ */
 .gallery {
   padding: 120px 0;
@@ -644,52 +672,42 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
    .slider-wrapper              — clips overflow, contains track
      .testimonial-track         — flex row, shifted by JS transform
        .testimonial-card        — each slide (min-width: 100%)
-         .testimonial-look      — LEFT column: makeup look photo
-         .testimonial-body      — RIGHT column: quote + author
+         .testimonial-look      — LEFT: makeup look photo
+         .testimonial-body      — RIGHT: quote + author
 ============================================================ */
 .testimonials {
   padding: 120px 0;
   background: var(--bg-mid);
 }
 
-/* ── Slider wrapper ────────────────────────────────────────────
-   overflow: hidden clips the cards that are off-screen.
-   Do NOT remove this — it is what makes the slider work. */
+/* overflow: hidden clips off-screen cards — do not remove */
 .slider-wrapper {
   position: relative;
   overflow: hidden;
 }
 
-/* ── Sliding track ─────────────────────────────────────────────
-   JS moves this element via transform: translateX(-N * 100%)
-   to show each card. The smooth slide is provided by the
-   transition property here. */
+/* JS shifts this via transform: translateX(-N * 100%) */
 .testimonial-track {
   display: flex;
-  /* Each card is 100% wide so they stack horizontally off-screen */
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Individual slide card ─────────────────────────────────────
-   min-width: 100% ensures each card fills the full wrapper width.
-   The two-column grid splits it into: look photo | review body. */
+/* Each card fills the full wrapper width */
 .testimonial-card {
-  min-width: 100%;          /* Never shrink — always full-width slide */
+  min-width: 100%;
   display: grid;
-  grid-template-columns: 380px 1fr;   /* Fixed photo width, flexible body */
+  grid-template-columns: 380px 1fr;
   gap: 0;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow: hidden;         /* Clip the photo to the card's border-radius */
+  overflow: hidden;
 }
 
-/* ── LEFT column: makeup look photo ───────────────────────────
-   🖼️ EDIT: Replace the src of the <img> inside .testimonial-look
-            in each .testimonial-card block in index.html */
+/* LEFT column: makeup look photo
+   🖼️ Replace the <img> src inside .testimonial-look in index.html */
 .testimonial-look {
   position: relative;
-  /* Aspect ratio not set here — height is driven by the body column */
   min-height: 360px;
   overflow: hidden;
   flex-shrink: 0;
@@ -701,17 +719,16 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top; /* Show face/top of image by default */
-  /* ✏️ Change object-position to shift framing:
-     'center center' | 'center top' | '50% 20%' */
+  object-position: center top;
+  /* ✏️ Adjust framing: 'center center' | 'center top' | '50% 20%' */
   transition: transform 0.6s ease;
 }
 
 .testimonial-card:hover .testimonial-look img {
-  transform: scale(1.04); /* Subtle zoom on hover */
+  transform: scale(1.04);
 }
 
-/* Gold gradient edge where the photo meets the body */
+/* Gradient blend where photo meets the body column */
 .testimonial-look::after {
   content: '';
   position: absolute;
@@ -723,8 +740,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   z-index: 1;
 }
 
-/* ── RIGHT column: review content ─────────────────────────────
-   Contains the quote mark, review text, and author info. */
+/* RIGHT column: review content */
 .testimonial-body {
   padding: 52px 52px 48px;
   display: flex;
@@ -732,7 +748,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   justify-content: center;
 }
 
-/* Large decorative quote mark */
 .quote-mark {
   font-family: var(--font-heading);
   font-size: 5rem;
@@ -744,7 +759,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   user-select: none;
 }
 
-/* The review text itself */
 .testimonial-text {
   font-family: var(--font-heading);
   font-size: 1.05rem;
@@ -753,18 +767,16 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   color: var(--text-muted);
   line-height: 1.75;
   margin-bottom: 36px;
-  /* No max-width needed — the grid column constrains it */
 }
 
-/* Author row: circular avatar + name/label */
 .testimonial-author {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: auto; /* Push to bottom of the flex column */
+  margin-top: auto;
 }
 
-/* Circular avatar image */
+/* Circular avatar */
 .testimonial-author img {
   width: 56px;
   height: 56px;
@@ -786,8 +798,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   letter-spacing: 0.05em;
 }
 
-/* ── Slider controls: arrows + dots ───────────────────────────
-   Positioned below the track. Arrows call goToSlide() in JS. */
+/* Slider controls: arrows + dots */
 .slider-controls {
   display: flex;
   align-items: center;
@@ -796,7 +807,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   margin-top: 36px;
 }
 
-/* Circular arrow buttons */
 .slider-btn {
   width: 46px; height: 46px;
   border-radius: 50%;
@@ -816,7 +826,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   transform: scale(1.08);
 }
 
-/* Dot indicators — built dynamically by JS */
+/* Dot indicators — generated by JS */
 .slider-dots { display: flex; gap: 8px; }
 
 .dot {
@@ -829,7 +839,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   padding: 0;
 }
 
-/* Active dot expands into a pill shape */
+/* Active dot expands to a pill */
 .dot.active {
   background: var(--accent);
   width: 20px;
@@ -847,7 +857,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   background: var(--bg-dark);
 }
 
-/* Subtle radial glow behind the content */
+/* Subtle radial glow */
 .booking-bg {
   position: absolute;
   inset: 0;
@@ -947,7 +957,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   overflow: hidden;
 }
 
-/* Subtle diagonal texture overlay */
+/* Subtle diagonal texture */
 .final-cta::before {
   content: '';
   position: absolute;
@@ -1093,7 +1103,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* Testimonial card: slightly narrower photo on mid-size screens */
   .testimonial-card {
     grid-template-columns: 300px 1fr;
   }
@@ -1153,22 +1162,18 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   /* Gallery */
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
 
-  /* Testimonials — stack photo above review body on mobile */
+  /* Testimonials — stack photo above body on mobile */
   .testimonial-card {
-    grid-template-columns: 1fr;   /* Single column */
-    grid-template-rows: 260px 1fr; /* Fixed photo height, flexible body */
+    grid-template-columns: 1fr;
+    grid-template-rows: 260px 1fr;
   }
 
-  .testimonial-look {
-    min-height: unset; /* Let grid-template-rows control the height */
-  }
+  .testimonial-look { min-height: unset; }
 
-  /* Remove the gradient edge on mobile (no longer needed) */
+  /* Remove gradient edge — not needed in single-column layout */
   .testimonial-look::after { display: none; }
 
-  .testimonial-body {
-    padding: 36px 28px 40px;
-  }
+  .testimonial-body { padding: 36px 28px 40px; }
 
   /* Footer */
   .footer-grid { grid-template-columns: 1fr; gap: 36px; }
@@ -1188,6 +1193,5 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .btn-whatsapp,
   .btn-call { width: 100%; justify-content: center; }
 
-  /* Tighter padding on very small screens */
   .testimonial-body { padding: 28px 20px 32px; }
 }
