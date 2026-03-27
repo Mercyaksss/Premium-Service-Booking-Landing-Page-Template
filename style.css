@@ -1092,6 +1092,56 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   color: var(--text-dim);
 }
 
+/* ============================================================
+   WHY LUXEGLOW SECTION
+============================================================ */
+.why-luxe {
+  padding: 120px 0;
+  background: var(--bg-mid);
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+.why-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 42px 32px 38px;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+  height: 100%;
+}
+
+.why-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow);
+}
+
+.why-icon {
+  font-size: 2.4rem;
+  margin-bottom: 20px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.why-title {
+  font-family: var(--font-heading);
+  font-size: 1.22rem;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.why-text {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
 
 /* ============================================================
    RESPONSIVE STYLES
@@ -1195,3 +1245,154 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
   .testimonial-body { padding: 28px 20px 32px; }
 }
+/* ============================================================
+   FLOATING BOOK BUTTON
+   Stays fixed on screen as the user scrolls.
+   Hidden on the hero, appears after the user scrolls past it.
+   Visibility is toggled by scripts.js.
+============================================================ */
+.float-book {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #25D366;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 24px;
+  border-radius: 50px;
+  box-shadow: 0 8px 30px rgba(37, 211, 102, 0.35);
+  transition: opacity 0.4s ease, transform 0.4s ease, background var(--transition);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.float-book.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.float-book:hover {
+  background: #1ebe5c;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(37, 211, 102, 0.45);
+}
+
+@media (max-width: 480px) {
+  .float-book span { display: none; }
+  .float-book { padding: 16px; border-radius: 50%; }
+}
+
+
+/* ============================================================
+   HERO — TRUST CLUSTER & URGENCY LINE
+============================================================ */
+.hero-trust-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.04em;
+}
+
+.trust-item svg { color: var(--accent); flex-shrink: 0; }
+
+.trust-divider {
+  color: rgba(255,255,255,0.25);
+  font-size: 0.9rem;
+}
+
+.hero-urgency {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 16px;
+  font-size: 0.73rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+.hero-urgency svg { flex-shrink: 0; opacity: 0.85; }
+
+
+/* ============================================================
+   SERVICES — URGENCY LINE
+============================================================ */
+.section-urgency {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 40px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.section-urgency svg { flex-shrink: 0; }
+
+
+/* ============================================================
+   WHY CHOOSE US — SVG ICON CIRCLE
+   Replaces the old emoji icon with a styled SVG in a circle.
+============================================================ */
+.why-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(212, 163, 115, 0.08);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  color: var(--accent);
+  transition: background var(--transition), border-color var(--transition);
+  /* Override font-size from old emoji style */
+  font-size: 0;
+}
+
+.why-card:hover .why-icon {
+  background: rgba(212, 163, 115, 0.15);
+  border-color: var(--accent);
+}
+
+
+/* ============================================================
+   BOOKING CTA — URGENCY LINE
+============================================================ */
+.booking-urgency {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.booking-urgency svg { color: var(--accent); flex-shrink: 0; }

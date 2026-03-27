@@ -1,22 +1,46 @@
 /* ============================================================
    LUXEGLOW BEAUTY STUDIO — scripts.js
 
-   Sections:
-   1. Navbar scroll effect + active link tracking
-   2. Mobile menu toggle
-   3. Testimonial slider (arrows, dots, swipe, keyboard, auto)
-   4. Scroll reveal animation
-   5. Smooth scroll for anchor links
+   What this file controls:
+   1. Floating "Book Now" button — appears after hero section
+   2. Navbar scroll effect + active page link highlight
+   3. Mobile hamburger menu
+   4. Testimonial slider (arrows, dots, swipe, auto-advance)
+   5. Scroll reveal animation (fade-in as you scroll)
+   6. Smooth scrolling for nav links
 ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ============================================================
-     1. NAVBAR — Scroll effect + Active section highlighting
-     ─────────────────────────────────────────────────────────────
-     Adds a frosted-glass background after 60px of scroll.
-     Highlights the nav link matching the current visible section.
+     1. FLOATING BOOK BUTTON
+     Shows the fixed WhatsApp button once the user scrolls past
+     the hero section. Hides it again if they scroll back to top.
+
+     The button element is in index.html (id="floatBook").
+     Its style is in style.css (.float-book / .float-book.visible).
+  ============================================================ */
+
+  const floatBook = document.getElementById('floatBook');
+  const heroSection = document.getElementById('home');
+
+  if (floatBook && heroSection) {
+    function toggleFloatBook() {
+      // Show the button once the user has scrolled past the hero
+      const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
+      floatBook.classList.toggle('visible', window.scrollY > heroBottom - 100);
+    }
+
+    window.addEventListener('scroll', toggleFloatBook, { passive: true });
+    toggleFloatBook(); // Check on page load in case user refreshes mid-page
+  }
+
+
+  /* ============================================================
+     2. NAVBAR — Scroll effect + Active link highlight
+     After 60px of scroll: the navbar gets a frosted glass background.
+     The nav link for the section currently in view gets highlighted.
   ============================================================ */
 
   const navbar   = document.getElementById('navbar');
@@ -24,8 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = document.querySelectorAll('section[id]');
 
   function handleNavbarScroll() {
+    // Add frosted glass background after scrolling 60px
     navbar.classList.toggle('scrolled', window.scrollY > 60);
 
+    // Find which section is currently in view
     let activeSectionId = '';
     sections.forEach(section => {
       if (window.scrollY >= section.offsetTop - 120) {
@@ -33,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Highlight the matching nav link
     navLinks.forEach(link => {
       link.classList.toggle(
         'active',
@@ -42,14 +69,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('scroll', handleNavbarScroll, { passive: true });
-  handleNavbarScroll(); // Set correct state on page load
+  handleNavbarScroll(); // Run once on load to set correct initial state
 
 
   /* ============================================================
-     2. MOBILE MENU TOGGLE
-     ─────────────────────────────────────────────────────────────
-     Toggles .open on the hamburger button and nav list.
-     Closes automatically when any link is tapped.
+     3. MOBILE MENU
+     The hamburger button toggles the nav open/closed on mobile.
+     Tapping any nav link automatically closes the menu.
   ============================================================ */
 
   const navToggle  = document.getElementById('navToggle');
@@ -61,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
       navLinksEl.classList.toggle('open');
     });
 
+    // Close menu when any link is tapped
     navLinksEl.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         navToggle.classList.remove('open');
@@ -71,22 +98,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ============================================================
-     3. TESTIMONIAL SLIDER
-     ─────────────────────────────────────────────────────────────
-     Features: prev/next arrows, dot indicators, touch swipe,
-     keyboard navigation, and optional auto-advance.
+     4. TESTIMONIAL SLIDER
+     Handles the left/right arrows, dot indicators, touch swipe,
+     and keyboard navigation for the reviews section.
 
-     ✏️ TO DISABLE AUTO-SLIDE:   set AUTO_SLIDE = false
-     ✏️ TO CHANGE SLIDE SPEED:   edit AUTO_SLIDE_INTERVAL (ms)
+     To add a new review: copy a .testimonial-card block in
+     index.html and paste it inside #testimonialTrack.
+     The slider picks it up automatically — no changes needed here.
 
-     HOW TO ADD A NEW TESTIMONIAL:
-     - Copy a full .testimonial-card block in index.html
-     - Update the look image, review text, avatar, name, label
-     - The slider detects it automatically — no JS changes needed
+     To turn off auto-advance: set AUTO_SLIDE to false.
+     To change the speed: edit AUTO_SLIDE_INTERVAL (in milliseconds).
+     6000 = 6 seconds between slides.
   ============================================================ */
 
   const AUTO_SLIDE          = true;
-  const AUTO_SLIDE_INTERVAL = 6000; // ms between auto-advances
+  const AUTO_SLIDE_INTERVAL = 6000;
 
   const track         = document.getElementById('testimonialTrack');
   const prevBtn       = document.getElementById('prevBtn');
@@ -100,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentIndex   = 0;
     let autoSlideTimer = null;
 
-    // ── Build dot indicators (one per slide) ──────────────────
+    // Create one dot button per slide
     cards.forEach((_, i) => {
       const dot = document.createElement('button');
       dot.className = `dot${i === 0 ? ' active' : ''}`;
@@ -111,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const dots = Array.from(dotsContainer.querySelectorAll('.dot'));
 
-    // ── Core navigation ───────────────────────────────────────
-    // Uses modulo wrapping so arrows loop infinitely in both directions
+    // Move to a specific slide by index
+    // Wraps around at both ends so it loops infinitely
     function goToSlide(index) {
       currentIndex = ((index % totalCards) + totalCards) % totalCards;
       track.style.transform = `translateX(-${currentIndex * 100}%)`;
@@ -120,23 +146,22 @@ document.addEventListener('DOMContentLoaded', () => {
       if (AUTO_SLIDE) resetAutoSlide();
     }
 
-    // ── Auto-slide ────────────────────────────────────────────
     function startAutoSlide() {
       autoSlideTimer = setInterval(() => goToSlide(currentIndex + 1), AUTO_SLIDE_INTERVAL);
     }
 
+    // Restart the auto-slide timer after manual navigation
     function resetAutoSlide() {
       clearInterval(autoSlideTimer);
       startAutoSlide();
     }
 
-    // ── Arrow buttons ─────────────────────────────────────────
+    // Arrow buttons
     prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
     nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
 
-    // ── Touch / swipe support ─────────────────────────────────
+    // Touch swipe support (mobile)
     let touchStartX = 0;
-
     track.addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
     }, { passive: true });
@@ -148,35 +173,35 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }, { passive: true });
 
-    // ── Keyboard navigation ───────────────────────────────────
+    // Keyboard arrow key support
     document.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft')  goToSlide(currentIndex - 1);
       if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
     });
 
-    // ── Initialise ────────────────────────────────────────────
+    // Start everything
     goToSlide(0);
     if (AUTO_SLIDE) startAutoSlide();
 
-  } // end slider guard
+  }
 
 
   /* ============================================================
-     4. SCROLL REVEAL ANIMATION
-     ─────────────────────────────────────────────────────────────
-     Elements with class .reveal in the HTML start invisible and
-     fade + slide up gently as they enter the viewport.
+     5. SCROLL REVEAL ANIMATION
+     Any element with class="reveal" in index.html will start
+     invisible and gently fade + rise into view when scrolled to.
 
-     The observer fires early (threshold 0.08, rootMargin -30px)
-     so elements are never visibly clipped before animating in.
+     Where to add class="reveal" in index.html:
+       - Section headers:     <div class="section-header reveal">
+       - About grid:          <div class="about-grid reveal">
+       - Why cards:           <div class="why-card reveal">
+       - Testimonial wrapper: <div class="slider-wrapper reveal">
+       - Booking CTA:         <div class="booking-inner reveal">
+       - Final CTA:           <div class="final-cta-inner reveal">
+       - Footer grid:         <div class="footer-grid reveal">
 
-     ✏️ TO ADD MORE ELEMENTS: add class="reveal" to any element
-        in index.html — no JS changes needed.
-
-     ✏️ DO NOT add .reveal to:
-        - .service-card or .gallery-item (images need to load
-          eagerly without opacity:0 blocking them)
-        - anything above the fold (hero, navbar)
+     Do NOT add reveal to service cards or gallery items —
+     those need to load immediately without opacity:0 blocking them.
   ============================================================ */
 
   const revealElements = document.querySelectorAll('.reveal');
@@ -186,12 +211,12 @@ document.addEventListener('DOMContentLoaded', () => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target); // Animate once only
+          revealObserver.unobserve(entry.target); // Only animate once
         }
       });
     }, {
-      threshold: 0.08,              // Fire when 8% of the element is visible
-      rootMargin: '0px 0px -30px 0px' // Trigger slightly before the element hits the bottom edge
+      threshold: 0.08,
+      rootMargin: '0px 0px -30px 0px'
     });
 
     revealElements.forEach(el => revealObserver.observe(el));
@@ -199,11 +224,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ============================================================
-     5. SMOOTH SCROLL — Offset-aware anchor navigation
-     ─────────────────────────────────────────────────────────────
-     Intercepts internal anchor clicks and scrolls to the target
-     with the fixed navbar height subtracted so headings are
-     never hidden behind the nav bar.
+     6. SMOOTH SCROLL
+     When a nav link or button pointing to a section anchor is
+     clicked, the page scrolls smoothly to that section.
+     The navbar height is subtracted so the heading isn't
+     hidden behind the fixed nav bar.
   ============================================================ */
 
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
